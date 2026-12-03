@@ -1,25 +1,22 @@
 @charset "UTF-8";
 
 /* ==========================================================================
-   零 -ZERO- Brand Site | CSS
+   ZERO Brand Site | CSS
    ========================================================================== */
-
-/* --- Font Import --- */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@200;300;400&family=Noto+Sans+JP:wght@300;400&family=Noto+Serif+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&display=swap');
 
 /* --- Variables --- */
 :root {
   /* Colors */
   --c-shikkoku: #050505;     /* 漆黒 (Deepest Black) */
   --c-sumiguro: #111111;     /* 墨黒 (Ink Black) */
-  --c-tetsuguro: #1a1a1a;    /* 鉄黒 (Iron Black) */
+  --c-tetsuguro: #55534f;    /* 鉄黒 (Iron Black) */
   --c-gofun: #f1efe8;        /* 胡粉色 (Oyster White) */
-  --c-haairo: #8b8983;       /* 鈍い灰色 (Dull Gray) */
+  --c-haairo: #b5b2ab;       /* 鈍い灰色 (Dull Gray) */
   --c-shuiro: #7a1712;       /* 暗い朱色 (Dark Vermilion) */
   --c-kin: #a48a58;          /* 控えめな金 (Subdued Gold) */
 
   /* Typography */
-  --f-serif-jp: 'Shippori Mincho', 'Noto Serif JP', serif;
+  --f-serif-jp: 'Noto Serif JP', serif;
   --f-sans-jp: 'Noto Sans JP', sans-serif;
   --f-serif-en: 'Cormorant Garamond', serif;
   --f-sans-en: 'Inter', sans-serif;
@@ -102,8 +99,19 @@ body {
   padding: var(--section-padding) 0;
 }
 
-.dark-bg {
-  background-color: var(--c-sumiguro);
+/* Dark hero, then alternating light/dark sections; dark footer. */
+.content-section {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--c-shikkoku);
+  color: var(--c-gofun);
+}
+.light-bg {
+  --c-shikkoku: #f7f5ef;
+  --c-gofun: #20201e;
+  --c-haairo: #585650;
+  --c-tetsuguro: #b2aea4;
+  --c-kin: #756039;
 }
 
 .border-top {
@@ -126,7 +134,7 @@ body {
   inset: 0;
   background-color: var(--c-shikkoku);
   z-index: 9999;
-  display: flex;
+  display: none;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -316,6 +324,8 @@ header {
 }
 
 .main-copy {
+  font-family: var(--f-serif-jp);
+  font-weight: 700;
   font-size: 4rem;
   line-height: 1;
   color: var(--c-gofun);
@@ -473,7 +483,7 @@ header {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 40vw;
+  font-size: 24vw;
   color: rgba(255, 255, 255, 0.02);
   line-height: 1;
   pointer-events: none;
@@ -728,7 +738,9 @@ header {
   z-index: -1;
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: var(--c-gofun);
   color: var(--c-shikkoku);
 }
 
@@ -817,14 +829,155 @@ header {
   font-family: var(--f-sans-en);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
-  color: var(--c-tetsuguro);
+  color: var(--c-haairo);
 }
 
 /* --- GSAP Utility Classes --- */
 .gsap-fade-up {
-  opacity: 0;
-  transform: translateY(30px);
+  opacity: 1;
+  transform: none;
 }
 .delay-1 { transition-delay: 0.2s; }
 .delay-2 { transition-delay: 0.4s; }
 
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  #opening-overlay { display: none !important; }
+}
+
+/* Mobile composition: keep copy in flow and size headings to the viewport. */
+.sp-only {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  #hero {
+    height: 100vh;
+    height: 100svh;
+    min-height: 640px;
+  }
+
+  .hero-container {
+    justify-content: space-between;
+    padding-top: 120px;
+    padding-bottom: 48px;
+    gap: 32px;
+  }
+
+  .hero-titles {
+    width: 100%;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .main-copy,
+  .sub-copy-wrap {
+    writing-mode: horizontal-tb;
+    -webkit-writing-mode: horizontal-tb;
+  }
+
+  .main-copy {
+    font-size: clamp(2rem, 10.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .sub-copy-wrap {
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: clamp(0.75rem, 3.4vw, 0.95rem);
+    letter-spacing: 0.04em;
+    margin-top: 0;
+  }
+
+  .sub-copy-wrap p {
+    white-space: nowrap;
+  }
+
+  .hero-founder-info {
+    position: static;
+  }
+
+  .en-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+  }
+
+  .scroll-indicator {
+    height: 32px;
+    right: 0;
+  }
+
+  .section-title,
+  .huge-text {
+    font-size: clamp(1.25rem, 6.4vw, 2rem);
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+  }
+
+  .sp-only {
+    display: block;
+  }
+
+  .poetry-layout {
+    height: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .poetry-layout .large-text {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    white-space: nowrap;
+  }
+
+  .poetry-text {
+    writing-mode: horizontal-tb;
+    -webkit-writing-mode: horizontal-tb;
+    flex-direction: column;
+    letter-spacing: 0.08em;
+  }
+
+  .integration-diagram {
+    height: auto;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .diagram-center {
+    width: 128px;
+    height: 128px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .diagram-elements {
+    position: static;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    text-align: center;
+  }
+
+  .diagram-elements li:nth-child(n) {
+    position: static;
+    inset: auto;
+    transform: none;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .diagram-elements li:last-child {
+    grid-column: 1 / -1;
+  }
+}

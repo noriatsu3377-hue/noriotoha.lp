@@ -11,7 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const openingOverlay = document.getElementById("opening-overlay");
   
   if (openingOverlay) {
-    const visited = sessionStorage.getItem("zero_visited");
+    let visited = false;
+    try { visited = sessionStorage.getItem("zero_visited"); } catch (_) { /* Storage may be unavailable. */ }
 
     if (visited || prefersReducedMotion) {
       // Skip animation if visited or reduced motion is preferred
@@ -20,10 +21,11 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       // Play opening animation (~3 seconds total)
       if (typeof gsap !== 'undefined') {
+        openingOverlay.style.display = "flex";
         const tl = gsap.timeline({
           onComplete: () => {
             openingOverlay.style.display = "none";
-            sessionStorage.setItem("zero_visited", "true");
+            try { sessionStorage.setItem("zero_visited", "true"); } catch (_) { /* Animation remains optional. */ }
             initScrollAnimations();
           }
         });
@@ -38,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         // Fallback if GSAP fails to load
         openingOverlay.style.display = "none";
+        initScrollAnimations();
       }
     }
   } else {
@@ -90,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Initialize Scroll Animations (GSAP) ---
   function initScrollAnimations() {
-    if (typeof gsap === 'undefined' || prefersReducedMotion) {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined' || prefersReducedMotion) {
       // If no GSAP or reduced motion, make everything visible immediately
       document.querySelectorAll(".gsap-fade-up").forEach(el => {
         el.style.opacity = "1";
@@ -102,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Fade Up Elements
     const fadeUpElements = document.querySelectorAll(".gsap-fade-up");
     fadeUpElements.forEach(el => {
-      gsap.to(el, {
+      gsap.fromTo(el, { opacity: 0, y: 30 }, {
         scrollTrigger: {
           trigger: el,
           start: "top 85%",
@@ -130,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Huge Background Text Parallax ("零")
+    // Huge Background Text Parallax ("ZERO")
     const hugeText = document.querySelector(".huge-bg-text");
     if (hugeText) {
       gsap.to(hugeText, {
