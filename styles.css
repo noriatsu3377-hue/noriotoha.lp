@@ -7,10 +7,10 @@
 /* --- Variables --- */
 :root {
   /* Colors */
-  --c-shikkoku: #050505;     /* 漆黒 (Deepest Black) */
+  --c-shikkoku: #0E0E0E;     /* 漆黒 (Deepest Black) */
   --c-sumiguro: #111111;     /* 墨黒 (Ink Black) */
   --c-tetsuguro: #55534f;    /* 鉄黒 (Iron Black) */
-  --c-gofun: #f1efe8;        /* 胡粉色 (Oyster White) */
+  --c-gofun: #FFFFFF;        /* 胡粉色 (Oyster White) */
   --c-haairo: #b5b2ab;       /* 鈍い灰色 (Dull Gray) */
   --c-shuiro: #7a1712;       /* 暗い朱色 (Dark Vermilion) */
   --c-kin: #a48a58;          /* 控えめな金 (Subdued Gold) */
@@ -107,11 +107,11 @@ body {
   color: var(--c-gofun);
 }
 .light-bg {
-  --c-shikkoku: #f7f5ef;
+  --c-shikkoku: #FFFFFF;
   --c-gofun: #20201e;
   --c-haairo: #585650;
   --c-tetsuguro: #b2aea4;
-  --c-kin: #756039;
+  --c-kin: #A48A58;
 }
 
 .border-top {
@@ -128,54 +128,6 @@ body {
   text-align: center;
 }
 
-/* --- Opening Overlay --- */
-#opening-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: var(--c-shikkoku);
-  z-index: 9999;
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  pointer-events: none;
-}
-
-.opening-circle-container {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 2rem;
-}
-
-.opening-circle {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--c-kin);
-  border-radius: 50%;
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-.opening-zero {
-  font-family: var(--f-serif-jp);
-  font-size: 2rem;
-  color: var(--c-gofun);
-  opacity: 0;
-}
-
-.opening-text {
-  font-family: var(--f-serif-en);
-  font-size: 1.2rem;
-  letter-spacing: 0.1em;
-  color: var(--c-haairo);
-  opacity: 0;
-  transform: translateY(10px);
-}
-
 /* --- Header --- */
 header {
   position: fixed;
@@ -187,7 +139,7 @@ header {
   justify-content: space-between;
   align-items: center;
   z-index: 100;
-  mix-blend-mode: difference;
+  mix-blend-mode: normal;
 }
 
 .brand-logo {
@@ -393,12 +345,7 @@ header {
   width: 100%;
   height: 50%;
   background-color: var(--c-gofun);
-  animation: scrollDown 2s infinite ease-in-out;
-}
 
-@keyframes scrollDown {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(200%); }
 }
 
 @media (max-width: 900px) {
@@ -462,7 +409,7 @@ header {
   font-family: var(--f-sans-en);
   font-size: 0.75rem;
   letter-spacing: 0.3em;
-  color: var(--c-haairo);
+  color: var(--c-kin);
   text-transform: uppercase;
 }
 
@@ -479,15 +426,7 @@ header {
 
 /* --- WHY ZERO (Poetry Layout) --- */
 .huge-bg-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 24vw;
-  color: rgba(255, 255, 255, 0.02);
-  line-height: 1;
-  pointer-events: none;
-  white-space: nowrap;
+  display: none;
 }
 
 .poetry-layout {
@@ -725,27 +664,10 @@ header {
   overflow: hidden;
 }
 
-.btn-primary::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: var(--c-gofun);
-  transform: translateX(-101%);
-  transition: transform var(--t-med);
-  z-index: -1;
-}
-
 .btn-primary:hover,
 .btn-primary:focus-visible {
   background-color: var(--c-gofun);
   color: var(--c-shikkoku);
-}
-
-.btn-primary:hover::before {
-  transform: translateX(0);
 }
 
 .btn-text {
@@ -837,8 +759,7 @@ header {
   opacity: 1;
   transform: none;
 }
-.delay-1 { transition-delay: 0.2s; }
-.delay-2 { transition-delay: 0.4s; }
+
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -848,7 +769,7 @@ header {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  #opening-overlay { display: none !important; }
+  .gsap-fade-up { opacity: 1 !important; transform: none !important; }
 }
 
 /* Mobile composition: keep copy in flow and size headings to the viewport. */
@@ -857,6 +778,14 @@ header {
 }
 
 @media (max-width: 600px) {
+  :root {
+    --section-padding: 64px;
+  }
+
+  #cta {
+    padding: var(--section-padding) 0;
+  }
+
   #hero {
     height: 100vh;
     height: 100svh;
@@ -980,4 +909,88 @@ header {
   .diagram-elements li:last-child {
     grid-column: 1 / -1;
   }
+}
+
+/* Quiet, in-flow hero composition: copy left, portrait right. */
+#hero {
+  height: auto;
+  min-height: 100svh;
+  background-color: #0E0E0E;
+}
+.hero-bg {
+  background-position: right center;
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  filter: grayscale(100%);
+}
+.hero-bg::after {
+  background: linear-gradient(90deg, #0E0E0E 0%, rgba(14,14,14,.95) 30%, rgba(14,14,14,.75) 48%, rgba(14,14,14,.22) 75%),
+    linear-gradient(0deg, rgba(14,14,14,.65), transparent 50%);
+}
+.hero-container {
+  min-height: 100svh;
+  height: auto;
+  max-width: 1200px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 48px;
+  padding: 140px 0 80px;
+}
+.hero-titles {
+  height: auto;
+  flex-direction: column;
+  gap: 28px;
+}
+.hero-titles .jp-vertical {
+  writing-mode: horizontal-tb;
+  -webkit-writing-mode: horizontal-tb;
+}
+.main-copy {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.5;
+  letter-spacing: .12em;
+}
+.sub-copy-wrap {
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  color: #EEEEEE;
+  letter-spacing: .04em;
+  font-size: 1rem;
+}
+.hero-founder-info {
+  position: static;
+}
+.hero-founder-info .en-sub { color: #DDDDDD; }
+.hero-founder-info .title-line { color: #DDDDDD; }
+.scroll-indicator {
+  right: 0;
+  bottom: 16px;
+  height: 40px;
+}
+.site-footer { background-color: #0E0E0E; }
+@media (max-width: 900px) {
+  .hero-bg { background-position: 65% center; }
+  .hero-bg::after {
+    background: linear-gradient(90deg, rgba(14,14,14,.95), rgba(14,14,14,.6) 60%, rgba(14,14,14,.3));
+  }
+}
+@media (max-width: 600px) {
+  .hero-container {
+    min-height: max(760px, 100svh);
+    padding: 112px 0 64px;
+    justify-content: space-between;
+    gap: 240px;
+  }
+  .hero-bg {
+    background-size: cover;
+    background-position: 60% center;
+  }
+  .hero-bg::after {
+    background: linear-gradient(180deg, rgba(14,14,14,.92) 0%, rgba(14,14,14,.78) 30%, rgba(14,14,14,.35) 52%, rgba(14,14,14,.68) 75%, rgba(14,14,14,.92) 100%);
+  }
+  .main-copy { font-size: clamp(2rem, 10.5vw, 3rem); }
+  .sub-copy-wrap { font-size: clamp(.75rem, 3.4vw, .95rem); }
+  .hero-titles { gap: 24px; }
 }

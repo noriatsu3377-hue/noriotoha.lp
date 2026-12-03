@@ -1,50 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // --- Check prefers-reduced-motion ---
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // --- GSAP Registry ---
+  // MatchMedia also reverts animations when the preference changes at runtime.
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
-  }
-
-  // --- Cinematic Opening Animation ---
-  const openingOverlay = document.getElementById("opening-overlay");
-  
-  if (openingOverlay) {
-    let visited = false;
-    try { visited = sessionStorage.getItem("zero_visited"); } catch (_) { /* Storage may be unavailable. */ }
-
-    if (visited || prefersReducedMotion) {
-      // Skip animation if visited or reduced motion is preferred
-      openingOverlay.style.display = "none";
-      initScrollAnimations();
-    } else {
-      // Play opening animation (~3 seconds total)
-      if (typeof gsap !== 'undefined') {
-        openingOverlay.style.display = "flex";
-        const tl = gsap.timeline({
-          onComplete: () => {
-            openingOverlay.style.display = "none";
-            try { sessionStorage.setItem("zero_visited", "true"); } catch (_) { /* Animation remains optional. */ }
-            initScrollAnimations();
-          }
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      document.querySelectorAll('.gsap-fade-up').forEach(el => {
+        gsap.fromTo(el, { opacity: 0, y: 12 }, {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          ease: 'power1.out',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true }
         });
-
-        // Ensure elements are visible to GSAP but start at opacity 0
-        gsap.set(".opening-circle, .opening-zero, .opening-text", { autoAlpha: 0 });
-
-        tl.to(".opening-zero", { autoAlpha: 1, duration: 0.8, ease: "power2.out" })
-          .to(".opening-circle", { autoAlpha: 1, scale: 1, duration: 1.0, ease: "power2.out" }, "-=0.4")
-          .to(".opening-text", { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, "-=0.2")
-          .to(openingOverlay, { autoAlpha: 0, duration: 0.8, ease: "power2.inOut", delay: 0.8 });
-      } else {
-        // Fallback if GSAP fails to load
-        openingOverlay.style.display = "none";
-        initScrollAnimations();
-      }
-    }
-  } else {
-    initScrollAnimations();
+      });
+    });
   }
 
   // --- Mobile Menu Toggle ---
@@ -79,11 +47,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("scroll", () => {
       if (window.scrollY > 50) {
         header.style.mixBlendMode = "normal";
-        header.style.backgroundColor = "rgba(5, 5, 5, 0.85)";
+        header.style.backgroundColor = "rgba(14, 14, 14, 0.95)";
         header.style.backdropFilter = "blur(8px)";
         header.style.borderBottom = "1px solid var(--c-tetsuguro)";
       } else {
-        header.style.mixBlendMode = "difference";
+        header.style.mixBlendMode = "normal";
         header.style.backgroundColor = "transparent";
         header.style.backdropFilter = "none";
         header.style.borderBottom = "none";
@@ -91,61 +59,4 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: true });
   }
 
-  // --- Initialize Scroll Animations (GSAP) ---
-  function initScrollAnimations() {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined' || prefersReducedMotion) {
-      // If no GSAP or reduced motion, make everything visible immediately
-      document.querySelectorAll(".gsap-fade-up").forEach(el => {
-        el.style.opacity = "1";
-        el.style.transform = "none";
-      });
-      return;
-    }
-
-    // Fade Up Elements
-    const fadeUpElements = document.querySelectorAll(".gsap-fade-up");
-    fadeUpElements.forEach(el => {
-      gsap.fromTo(el, { opacity: 0, y: 30 }, {
-        scrollTrigger: {
-          trigger: el,
-          start: "top 85%",
-          toggleActions: "play none none reverse"
-        },
-        opacity: 1,
-        y: 0,
-        duration: 1.2,
-        ease: "power2.out"
-      });
-    });
-
-    // Hero Background Parallax (Subtle)
-    const heroBg = document.querySelector(".hero-bg");
-    if (heroBg) {
-      gsap.to(heroBg, {
-        scrollTrigger: {
-          trigger: "#hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: true
-        },
-        yPercent: 15, // Move slightly down
-        ease: "none"
-      });
-    }
-
-    // Huge Background Text Parallax ("ZERO")
-    const hugeText = document.querySelector(".huge-bg-text");
-    if (hugeText) {
-      gsap.to(hugeText, {
-        scrollTrigger: {
-          trigger: "#why-zero",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true
-        },
-        yPercent: 20,
-        ease: "none"
-      });
-    }
-  }
 });
